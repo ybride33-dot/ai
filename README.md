@@ -88,12 +88,17 @@ ACES 톤매핑, 4x MSAA(품질 High), PCF 섀도우, 환경 반사(PMREM).
 
 ## 배포 / 플레이 링크
 
+## ▶ 지금 바로 플레이: <https://ybride33-dot.github.io/ai/>
+
+**PC(키보드+마우스)에서 여세요.** 모바일 브라우저는 화면만 뜨고 조작은 지원하지 않습니다(포인터 락 기반 FPS).
+배포본은 **솔로 모드(나 vs 봇 4)** 이고, 친구와 같은 방에서 하려면 아래 *실제 멀티플레이* 항목을 보세요.
+
 빌드 산출물 `dist/` 가 `main` 에 커밋되어 있어서 **서버 없이도 바로 플레이**할 수 있습니다.
 
 | 링크 | 상태 | 설명 |
 | --- | --- | --- |
 | <https://raw.githack.com/ybride33-dot/ai/main/dist/index.html> | ✅ 지금 바로 | 저장소 `dist/` 를 HTML·JS 올바른 MIME 으로 프록시. 첫 방문에 "External Content Notice"가 뜨면 **Open the page** 한 번만 누르면 됩니다. |
-| <https://ybride33-dot.github.io/ai/> | ⏳ 소유자 1회 설정 | 정식 GitHub Pages. **Settings → Pages → Build and deployment → Source = GitHub Actions** 로 바꾼 뒤 Actions 탭에서 `Deploy IRONVEIL to GitHub Pages` 실행(또는 아무 커밋이나 푸시). |
+| <https://ybride33-dot.github.io/ai/> | ✅ 배포 완료 | 정식 GitHub Pages (Source = GitHub Actions). **`main` 에 푸시할 때마다 자동 배포**됩니다. |
 | `npm start` (localhost:3000) | 멀티플레이 | 소켓 서버 권위 시뮬레이션. 같은 네트워크/공인 포트로 친구 접속 가능. |
 
 ```bash
@@ -104,9 +109,8 @@ npm run serve:dist    # Pages 레이아웃 그대로 미리보기 → http://loc
 두 링크 모두 **같은 `dist/` 번들**을 봅니다: GitHub Pages 는 Actions 가 `dist/` 를 업로드하고,
 raw.githack 은 `main` 브랜치의 `dist/` 를 그대로 읽습니다.
 
-> **Pages 가 자동으로 안 켜지는 이유**: 최초 활성화는 저장소 관리자 권한이 필요한데,
-> 자동화 토큰에는 `pages:write` 가 없어 `POST /repos/{owner}/{repo}/pages` 가 403 을 돌려줍니다.
-> 워크플로(`.github/workflows/pages.yml`)는 정상이고, Pages 만 켜지면 즉시 배포됩니다.
+> Pages 최초 활성화(소유자 클릭 1회)는 완료되었습니다. 이후에는 `.github/workflows/pages.yml` 이
+> `main` 푸시마다 빌드→업로드→배포를 자동으로 수행합니다.
 
 | 구분 | 정적 빌드 (Pages / raw.githack) | Node 서버 |
 | --- | --- | --- |
