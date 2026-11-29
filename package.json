@@ -7,7 +7,9 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "dev": "node --watch server/index.js"
+    "dev": "node --watch server/index.js",
+    "build:pages": "node tools/build-pages.mjs",
+    "serve:dist": "node tools/serve-dist.mjs"
   },
   "engines": {
     "node": ">=18"

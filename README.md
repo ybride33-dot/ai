@@ -85,3 +85,35 @@ ACES 톤매핑, 4x MSAA(품질 High), PCF 섀도우, 환경 반사(PMREM).
 - 빌드 단계 없음: `public/vendor/` 에 three.js / socket.io 클라이언트를 벤더링
 - 폰트는 `public/fonts/*.woff2` 로 자체 호스팅 (`public/css/fonts.css`)
 - 서버는 `0.0.0.0:${PORT}` 에 바인딩되므로 같은 네트워크의 친구도 접속 가능
+
+## 배포
+
+### 1) GitHub Pages — 솔로 플레이 (봇 4명) · 설치 없이 바로 실행
+
+Pages는 정적 파일만 호스팅하므로, 브라우저 안에서 매치 시뮬레이션(`Room` + 봇)을 직접 돌리는
+**오프라인 모드** 번들을 배포합니다.
+
+- 로컬 빌드: `npm run build:pages` → `dist/`
+- 배포 번들 미리보기: `npm run serve:dist` → <http://localhost:3200/ai/>
+- GitHub Actions(`.github/workflows/pages.yml`)가 푸시마다 `dist/`를 Pages로 업로드합니다.
+
+> **최초 1회 설정**: 저장소 → Settings → Pages → *Build and deployment* → Source를
+> **GitHub Actions**로 지정해야 사이트가 열립니다.
+> 그다음 Actions 탭에서 `Deploy IRONVEIL to GitHub Pages`를 실행(= 재실행)하면 배포됩니다.
+> 주소: <https://ybride33-dot.github.io/ai/>
+
+### 2) Node 서버 — 멀티플레이 (친구와 같은 방)
+
+```bash
+npm install
+npm start          # http://localhost:3000
+```
+
+같은 포트로 공개 배포할 때는 Render / Railway / Fly.io 같은 Node 호스팅에 그대로 올리면 됩니다
+(`PORT` 환경변수 사용, 빌드 스텝 없음).
+
+| 구분 | GitHub Pages | Node 서버 |
+| --- | --- | --- |
+| 접속 | <https://ybride33-dot.github.io/ai/> | 직접 호스팅 |
+| 매치 | 브라우저 내 심 (나 vs 봇 4) | 서버 권위 (최대 5인, 봇 백필) |
+| 멀티플레이 | ✗ | ✓ |
