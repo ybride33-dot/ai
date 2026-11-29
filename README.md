@@ -113,3 +113,42 @@ raw.githack 은 `main` 브랜치의 `dist/` 를 그대로 읽습니다.
 | 매치 | 브라우저 내 심 (나 vs 봇 4) | 서버 권위 (최대 5인, 봇 백필) |
 | 멀티플레이 | ✗ | ✓ |
 | 설치 | 없음 | `npm install` |
+
+## 실제 멀티플레이 (친구와 같은 방)
+
+정적 빌드(Pages·CDN)는 소켓 서버가 없어서 **솔로(나 vs 봇 4)** 입니다.
+진짜 멀티플레이는 **Node 서버**(`server/`)를 공개 주소에 올리면 됩니다. 서버가 게임 전체를 함께 서빙하므로
+친구는 **그 주소 하나만 열면** 바로 같은 방에 들어옵니다.
+
+### A. 3분 배포 — Render (무료 플랜)
+
+1. <https://render.com/deploy?repo=https://github.com/ybride33-dot/ai> → GitHub 로그인 → **Apply**
+   (저장소의 `render.yaml` 블루프린트를 자동으로 읽습니다 — 빌드 스텝 없음, `npm start`)
+2. 배포가 끝나면 `https://ironveil-xxxx.onrender.com` 주소가 나옵니다
+3. **그 링크를 친구에게 공유** → 접속 즉시 5인 로비(빈 자리는 봇이 채움)
+
+> 무료 플랜은 15분 유휴 후 슬립합니다. 첫 접속이 30초쯤 걸릴 수 있고, 그 뒤로는 정상 속도입니다.
+> `main` 에 푸시하면 자동 재배포됩니다.
+
+### B. Docker 가 되는 곳 아무데나 (Railway / Fly.io / Cloud Run …)
+
+```bash
+docker build -t ironveil .
+docker run -p 8080:8080 ironveil      # PORT 환경변수를 따릅니다
+```
+
+### C. 같은 네트워크에서 바로
+
+```bash
+npm install && npm start             # 0.0.0.0:3000 에 바인딩
+# 친구: http://<내 IP>:3000
+```
+
+### 멀티플레이 동작 확인
+
+헤드리스 브라우저 2대를 같은 서버에 붙여 검증했습니다.
+
+| 클라이언트 | 방 | 보이는 상대 | 로비 |
+| --- | --- | --- | --- |
+| ALPHA | `R01-ZHJ` | 4명 (BRAVO + 봇 3) | 5/5 |
+| BRAVO | `R01-ZHJ` | 4명 (ALPHA + 봇 3) | 5/5 |
