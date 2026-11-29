@@ -13,7 +13,7 @@ import { RemoteManager } from './remote.js';
 import { LocalPlayer } from './player.js';
 import { Weapons } from './weapons.js';
 import { HUD } from './hud.js';
-import { Net } from './net.js';
+import { makeNet } from './netfactory.js';
 import { audio } from './audio.js';
 import { TEX } from './textures.js';
 
@@ -93,7 +93,7 @@ scene.add(camera);
 let composer, bloomPass, world, effects, remotes, player, weapons, hud, net;
 
 const hudRef = { hud: null };
-const netRef = new Net();
+let netRef = null;
 
 // Composer with MSAA target for crisp post-processed image
 function buildComposer() {
@@ -202,6 +202,7 @@ async function boot() {
     $('menu').classList.remove('hidden');
   }, 320);
 
+  netRef = await makeNet();
   net = netRef;
   net.on('status', (s) => {
     $('menu-online').textContent = NET.maxPlayers;
@@ -1073,7 +1074,7 @@ function loop(now) {
     }
     if (composer) composer.render();
     else renderer.render(scene, camera);
-    hud.setFps(fpsSmooth, netRef.ping);
+    hud.setFps(fpsSmooth, netRef?.ping ?? 0);
   }
 }
 

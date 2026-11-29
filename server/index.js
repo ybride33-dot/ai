@@ -21,6 +21,8 @@ app.use((req, res, next) => {
 });
 app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'], maxAge: 0 }));
 app.use('/shared', express.static(path.join(ROOT, 'shared'), { maxAge: 0 }));
+// exposed so the client can host an offline match in-page (static/Pages build parity)
+app.use('/sim', express.static(path.join(ROOT, 'server'), { maxAge: 0 }));
 app.get('/healthz', (req, res) => res.json({ ok: true, rooms: rooms.size, humans: totalHumans(), uptime: Math.round(process.uptime()) }));
 
 const httpServer = createServer(app);
