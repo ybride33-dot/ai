@@ -16,6 +16,7 @@ import { HUD } from './hud.js';
 import { makeNet } from './netfactory.js';
 import { audio } from './audio.js';
 import { TEX } from './textures.js';
+import { TouchControls } from './touch.js';
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -38,18 +39,23 @@ const DEFAULT_SETTINGS = {
 };
 
 function loadSettings() {
+  const touchDefaults = TouchControls.supported()
+    ? { quality: 'low', bloom: false, shadows: false }
+    : {};
   try {
     const raw = localStorage.getItem('ironveil.settings');
-    if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    if (raw) return { ...DEFAULT_SETTINGS, ...touchDefaults, ...JSON.parse(raw) };
   } catch { /* ignore */ }
-  return { ...DEFAULT_SETTINGS };
+  return { ...DEFAULT_SETTINGS, ...touchDefaults };
 }
 
 function saveSettings() {
   try { localStorage.setItem('ironveil.settings', JSON.stringify(settings)); } catch { /* ignore */ }
 }
 
+const IS_TOUCH = TouchControls.supported();
 const settings = loadSettings();
+let touch = null;
 let state = 'loading';
 let sessionActive = false;
 let selfInit = false;
@@ -67,6 +73,7 @@ let respawnInMs = MATCH.respawnMs;
 let selfStats = { kills: 0, deaths: 0, headshots: 0, score: 0 };
 let pointerLockWanted = false;
 let locklessLook = false;
+const inputLive = () => !!document.pointerLockElement || locklessLook || IS_TOUCH;
 let suppressAutoPause = false;
 let toastAt = 0;
 
@@ -192,6 +199,12 @@ async function boot() {
   await nextFrame();
   wireUI();
   wireGameplay();
+
+  if (IS_TOUCH) {
+    touch = new TouchControls({ getPlayer: () => player, onPause: () => pauseGame() });
+    touch.mount();
+    document.body.classList.add('touch-mode');
+  }
   applySettings();
   startMenu();
 
@@ -340,6 +353,7 @@ function wireUI() {
   $('deploy-btn').addEventListener('click', () => {
     audio.init();
     audio.uiClick();
+    if (IS_TOUCH) touch?.requestFullscreen();
     deploy();
   });
 
@@ -398,6 +412,7 @@ function wireUI() {
 
   window.addEventListener('resize', onResize);
   canvas.addEventListener('click', () => {
+    if (IS_TOUCH) return;
     if (state === 'playing' && !document.pointerLockElement) requestLock();
   });
   window.addEventListener('keydown', onKeyDown);
@@ -523,6 +538,14 @@ function rejoin() {
 }
 
 function requestLock() {
+  if (IS_TOUCH) {
+    // Touch devices have no pointer lock: unlock-free look, keep input enabled.
+    locklessLook = true;
+    if (player) { player.locklessLook = true; player.enabled = true; }
+    if (weapons) weapons.enabled = true;
+    $('pointer-hint').classList.add('hidden');
+    return;
+  }
   pointerLockWanted = true;
   try { canvas.requestPointerLock(); } catch { /* ignore */ }
   setTimeout(() => { pointerLockWanted = false; }, 600);
@@ -688,7 +711,7 @@ function wireNet() {
         player.setAlive(true);
         weapons.reset(settings.primary, 1);
         weaponReady = true;
-        player.enabled = state === 'playing' && !!document.pointerLockElement;
+        player.enabled = state === 'playing' && inputLive();
         weapons.enabled = player.enabled;
         hud.hideDeath();
         hud.toast('작전 구역 진입', 1600);
@@ -839,8 +862,8 @@ function wireNet() {
     deathAt = 0;
     player.reset({ x: r.x, y: r.y, z: r.z }, r.yaw);
     weapons.reset(settings.primary, 1);
-    weapons.enabled = state === 'playing' && !!document.pointerLockElement;
-    player.enabled = state === 'playing' && !!document.pointerLockElement;
+    weapons.enabled = state === 'playing' && inputLive();
+    player.enabled = state === 'playing' && inputLive();
     weaponReady = true;
     hud.hideDeath();
     hud.setVitals(r.hp ?? 100, selfStats.kills, selfStats.deaths);
@@ -998,6 +1021,7 @@ function wireGameplay() {
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, Math.max(0.0005, (now - lastTime) / 1000));
+  if (touch && touch.active !== (state === 'playing')) touch.setActive(state === 'playing');
   lastTime = now;
   fpsSmooth = fpsSmooth * 0.94 + (1 / Math.max(0.001, dt)) * 0.06;
 
@@ -1099,6 +1123,7 @@ window.IRONVEIL = {
   get remotes() { return remotes; },
   net: netRef, scene, camera, renderer,
   settings,
+  get touch() { return touch; },
   get effects() { return effects; },
   get net() { return net; },
   get world() { return world; },

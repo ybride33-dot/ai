@@ -564,3 +564,161 @@ input[type=range]::-webkit-slider-thumb {
   #weapon-panel { min-width: 170px; }
   #ammo-mag { font-size: 40px; }
 }
+
+/* ------------------------------------------------------------------ touch */
+body.touch-mode {
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none; overscroll-behavior: none;
+}
+body.touch-mode #chat-hint,
+body.touch-mode #pointer-hint { display: none !important; }
+
+#touch-ui {
+  position: fixed; inset: 0; z-index: 70;
+  pointer-events: none; display: block;
+  font-family: 'Chakra Petch', 'Noto Sans KR', sans-serif;
+  -webkit-user-select: none; user-select: none;
+}
+#touch-ui.tc-hidden { display: none; }
+
+.tc-look { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+
+.tc-stick {
+  position: absolute; left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 124px; height: 124px; border-radius: 50%;
+  pointer-events: auto; touch-action: none;
+  background: radial-gradient(circle at 50% 50%, rgba(10,24,32,.34), rgba(6,14,20,.16));
+  border: 1px solid rgba(120,220,255,.26);
+  box-shadow: inset 0 0 24px rgba(0,0,0,.45), 0 0 20px rgba(0,220,255,.08);
+}
+.tc-stick.tc-engaged { border-color: rgba(130,245,255,.62); box-shadow: inset 0 0 24px rgba(0,0,0,.4), 0 0 26px rgba(0,220,255,.22); }
+.tc-knob {
+  position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 40% 34%, rgba(150,245,255,.9), rgba(20,120,160,.55));
+  box-shadow: 0 0 18px rgba(0,220,255,.4);
+}
+
+.tc-btn {
+  pointer-events: auto; touch-action: none;
+  border: 1px solid rgba(120,220,255,.3);
+  background: rgba(8,20,28,.52);
+  color: #d8f6ff; font-family: inherit; font-size: 12px; letter-spacing: .06em;
+  border-radius: 12px; backdrop-filter: blur(6px);
+  padding: 0; line-height: 1; display: flex; align-items: center; justify-content: center;
+}
+.tc-btn.tc-on { background: rgba(40,200,255,.34); border-color: rgba(160,250,255,.92); box-shadow: 0 0 18px rgba(0,220,255,.45); }
+.tc-btn.tc-flash { background: rgba(255,210,90,.32); }
+.tc-fire {
+  position: absolute; right: 0; bottom: 0;
+  width: 92px; height: 92px; border-radius: 50%;
+  font-size: 15px; font-weight: 700; letter-spacing: .08em;
+  border-color: rgba(255,120,120,.45);
+  background: radial-gradient(circle at 50% 45%, rgba(180,40,40,.5), rgba(60,10,12,.5));
+}
+.tc-fire.tc-on { background: radial-gradient(circle at 50% 45%, rgba(255,90,90,.75), rgba(120,20,24,.6)); box-shadow: 0 0 24px rgba(255,80,80,.5); }
+.tc-mid { position: absolute; right: 100px; bottom: 12px; width: 66px; height: 66px; border-radius: 50%; font-size: 11px; }
+.tc-small {
+  position: absolute; width: 66px; height: 38px; font-size: 10.5px;
+}
+.tc-small[data-act="reload"] { right: 0; bottom: 100px; }
+.tc-small[data-act="jump"]   { right: 72px; bottom: 100px; }
+.tc-small[data-act="crouch"] { right: 0; bottom: 144px; }
+.tc-small[data-act="swap"]   { right: 72px; bottom: 144px; }
+
+.tc-pause {
+  position: absolute; top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 42px; height: 34px; border-radius: 9px; font-size: 11px;
+}
+
+.tc-rotate {
+  position: absolute; inset: 0; display: none;
+  align-items: center; justify-content: center;
+  background: rgba(3,8,12,.92); color: #bff3ff;
+  font-size: 15px; letter-spacing: .1em; z-index: 5;
+}
+@media (orientation: portrait) {
+  #touch-ui:not(.tc-hidden) .tc-rotate { display: flex; }
+}
+
+@media (max-height: 430px) and (orientation: landscape) {
+  #hud-top .top-center { transform: scale(.86); }
+  #crosshair { transform: scale(.85); }
+  #vitals { width: 150px; }
+  #weapon-panel { min-width: 148px; }
+  #ammo-mag { font-size: 34px; }
+}
+
+/* --------------------------------------------------- phone landscape menu */
+@media (orientation: landscape) and (max-height: 560px) {
+  #menu { overflow-y: auto; -webkit-overflow-scrolling: touch; align-items: flex-start; }
+  .menu-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+    gap: 22px; padding: 10px 16px; margin: 6px auto; align-items: center;
+  }
+  .logo-tag, .logo-sub, .menu-desc, .feature-list, .menu-meta, .menu-build { display: none; }
+  .menu-left { padding-left: 0; }
+  .logo { font-size: 30px; margin: 0; }
+  .deploy-card { padding: 12px 14px 10px; }
+  .deploy-head { margin-bottom: 8px; }
+  .deploy-head h2 { font-size: 15px; }
+  .deploy-head .kicker { font-size: 8px; }
+  .field > span { font-size: 8px; }
+  .field input { margin-top: 4px; padding: 7px 10px; font-size: 12px; letter-spacing: .08em; }
+  .loadout-head { margin: 9px 0 6px; }
+  .loadout-head small { display: none; }
+  .loadout { gap: 6px; grid-template-columns: repeat(4, 1fr); }
+  .wcard { padding: 6px 6px 5px; }
+  .wcodename, .wdesc, .wstats, .wselect { display: none; }
+  .wname { font-size: 11.5px; }
+  .wclass { font-size: 7px; padding: 0 3px; }
+  .primary-btn { height: 40px; font-size: 12px; margin-top: 10px; }
+  .deploy-foot, .deploy-error { font-size: 9px; }
+}
+
+/* touch-only / desktop-only swaps */
+.touch-only { display: none !important; }
+body.touch-mode .touch-only { display: flex !important; }
+body.touch-mode .deploy-foot:not(.touch-only) { display: none !important; }
+
+/* ------------------------------------------- touch HUD re-flow (no overlap) */
+body.touch-playing #vitals {
+  left: max(150px, calc(env(safe-area-inset-left) + 146px));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  width: 210px;
+}
+body.touch-playing #weapon-panel {
+  right: max(10px, env(safe-area-inset-right));
+  bottom: 196px;
+  min-width: 150px;
+}
+body.touch-playing #ammo-mag { font-size: 40px; }
+body.touch-playing #chat-log { left: 14px; bottom: 96px; width: 240px; font-size: 10px; }
+body.touch-playing #killfeed { top: 74px; width: 210px; font-size: 10px; }
+
+/* -------------------------------- compact pause / settings on short screens */
+@media (orientation: landscape) and (max-height: 560px) {
+  .pause-card, .settings-card, .end-card {
+    max-height: calc(100vh - 12px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 18px;
+  }
+  .pause-card h2, .settings-head h2 { font-size: 20px; }
+  .pause-desc { display: none; }
+  .pause-stats { margin-bottom: 12px; }
+  .pause-stats b { font-size: 13px; }
+  .pause-btns .primary-btn { height: 40px; }
+  .pause-btns .ghost-btn { height: 34px; font-size: 11px; }
+  .settings-head { padding: 12px 16px 10px; }
+  .settings-body { padding: 10px 16px 4px; gap: 8px; max-height: 62vh; }
+  .setting label { margin-bottom: 2px; }
+  .settings-foot { padding: 8px 16px 12px; }
+  .settings-foot button { height: 34px; }
+  .end-card { padding: 16px 20px 12px; }
+}
+
+.deploy-foot.touch-only kbd { font-family: 'Noto Sans KR', var(--font); letter-spacing: 0; font-size: 10px; padding: 1px 5px; }
