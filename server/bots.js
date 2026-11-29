@@ -88,6 +88,8 @@ export function updateBot(room, bot, now, dt) {
   const tracking = brain.target && now - brain.lastSeen < 2400 ? room.playerById(brain.target) : null;
   for (const other of room.players.values()) {
     if (other.id === bot.id || !other.alive) continue;
+    // freshly spawned operators are ignored for a moment so nobody dies on spawn
+    if (now < (other.spawnProtectUntil || 0) + 350) continue;
     const d = Math.hypot(other.x - bot.x, other.z - bot.z);
     if (d > 62) continue;
     const dx = other.x - bot.x, dz = other.z - bot.z;

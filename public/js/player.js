@@ -69,7 +69,7 @@ export class LocalPlayer {
     window.addEventListener('blur', () => { this.keys.clear(); this.mouseDown = false; });
     document.addEventListener('mousemove', (e) => {
       if (!this.enabled) return;
-      if (document.pointerLockElement == null) return;
+      if (document.pointerLockElement == null && !this.locklessLook) return;
       const zoomSens = this.ads ? 1 / (1 + (this.adsZoom - 1) * this.adsK * 0.85) : 1;
       const sens = this.sensitivity * zoomSens;
       this.yaw -= e.movementX * sens;

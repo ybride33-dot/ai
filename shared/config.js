@@ -13,7 +13,7 @@ export const MATCH = {
   durationMs: 10 * 60 * 1000,
   respawnMs: 3000,
   endScreenMs: 9000,
-  spawnProtectionMs: 2400,
+  spawnProtectionMs: 3000,
 };
 
 export const PLAYER = {

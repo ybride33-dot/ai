@@ -66,6 +66,7 @@ let deathAt = 0;
 let respawnInMs = MATCH.respawnMs;
 let selfStats = { kills: 0, deaths: 0, headshots: 0, score: 0 };
 let pointerLockWanted = false;
+let locklessLook = false;
 let suppressAutoPause = false;
 let toastAt = 0;
 
@@ -402,8 +403,20 @@ function wireUI() {
   window.addEventListener('keyup', onKeyUp);
   document.addEventListener('pointerlockchange', onPointerLockChange);
   document.addEventListener('pointerlockerror', () => {
-    $('pointer-hint').classList.remove('hidden');
-    toast('화면을 클릭해 마우스를 잠금 해제/복귀하세요', 2600);
+    if (state !== 'playing') {
+      $('pointer-hint').classList.remove('hidden');
+      return;
+    }
+    // Embedded / sandboxed frames can refuse pointer lock: keep the match playable
+    // and fall back to cursor-relative look instead of bouncing back to the pause screen.
+    locklessLook = true;
+    if (player) {
+      player.locklessLook = true;
+      player.enabled = true;
+    }
+    if (weapons) weapons.enabled = true;
+    $('pointer-hint').classList.add('hidden');
+    toast('마우스 잠금이 차단되었습니다 · 새 탭에서 열면 정상 작동합니다', 6000);
   });
   window.addEventListener('pointerdown', () => audio.init(), { once: true });
   document.addEventListener('visibilitychange', () => {
@@ -531,7 +544,7 @@ function onPointerLockChange() {
       weapons.enabled = true;
     }
   } else {
-    if (state === 'playing' && !pointerLockWanted && !suppressAutoPause) pauseGame();
+    if (state === 'playing' && !pointerLockWanted && !suppressAutoPause && !locklessLook) pauseGame();
   }
 }
 
