@@ -40,6 +40,9 @@ export class LocalPlayer {
     this.eyeSmooth = PLAYER.eyeHeight;
     this.keys = new Set();
     this.mouseDown = false;
+    this.touchWish = { forward: 0, strafe: 0 };
+    this.touchSprint = false;
+    this.touchCrouch = false;
     this.onShoot = null;
     this.onReload = null;
     this.onSwitch = null;
@@ -116,7 +119,44 @@ export class LocalPlayer {
       this.keys.clear();
       this.mouseDown = false;
       this.ads = false;
+      this.touchWish.forward = 0;
+      this.touchWish.strafe = 0;
+      this.touchSprint = false;
     }
+  }
+
+  // --- touch controls -------------------------------------------------------
+  setTouchMove(forward, strafe) {
+    this.touchWish.forward = Math.max(-1, Math.min(1, forward));
+    this.touchWish.strafe = Math.max(-1, Math.min(1, strafe));
+  }
+
+  lookBy(dx, dy) {
+    if (!this.enabled) return;
+    const zoomSens = this.ads ? 1 / (1 + (this.adsZoom - 1) * this.adsK * 0.85) : 1;
+    const sens = this.sensitivity * zoomSens * 2.6;
+    this.yaw -= dx * sens;
+    this.pitch = clamp(this.pitch - dy * sens, -1.5, 1.5);
+  }
+
+  setFire(down) {
+    if (!this.enabled) return;
+    if (down === this.mouseDown) return;
+    this.mouseDown = down;
+    this.onShoot?.(down);
+  }
+
+  setAds(down) {
+    if (!this.enabled) return;
+    this.ads = !!down;
+  }
+
+  setCrouch(on) {
+    this.touchCrouch = !!on;
+  }
+
+  setTouchSprint(on) {
+    this.touchSprint = !!on;
   }
 
   addRecoil(vertical, horizontal) {
@@ -149,6 +189,8 @@ export class LocalPlayer {
     if (k.has('KeyS') || k.has('ArrowDown')) wish.z += 1;
     if (k.has('KeyA') || k.has('ArrowLeft')) wish.x -= 1;
     if (k.has('KeyD') || k.has('ArrowRight')) wish.x += 1;
+    if (this.touchWish.forward) wish.z -= this.touchWish.forward;
+    if (this.touchWish.strafe) wish.x += this.touchWish.strafe;
     if (wish.lengthSq() > 0) wish.normalize();
 
     const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
@@ -157,10 +199,11 @@ export class LocalPlayer {
       .addScaledVector(right, wish.x)
       .addScaledVector(forward, -wish.z);
 
-    this.crouch = k.has('ControlLeft') || k.has('ControlRight') || k.has('KeyC');
+    this.crouch = this.touchCrouch || k.has('ControlLeft') || k.has('ControlRight') || k.has('KeyC');
     const wantAds = this.ads;
     const canSprint = !this.crouch && !wantAds && !this.mouseDown;
-    this.sprint = (k.has('ShiftLeft') || k.has('ShiftRight')) && canSprint && wish.z < 0.1 && desired.lengthSq() > 0.1;
+    const sprintKey = k.has('ShiftLeft') || k.has('ShiftRight') || this.touchSprint;
+    this.sprint = sprintKey && canSprint && wish.z < 0.1 && desired.lengthSq() > 0.1;
     if (wantAds) this.sprint = false;
 
     let maxSpeed = this.crouch ? PLAYER.crouchSpeed : this.sprint ? PLAYER.sprintSpeed : PLAYER.walkSpeed;
