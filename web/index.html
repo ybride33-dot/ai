@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FORGE — 로컬 코딩 에이전트</title>
+<link rel="stylesheet" href="/style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🔨</text></svg>" />
+</head>
+<body>
+<header id="top">
+  <div class="brand">FORGE<span>//</span><em>LOCAL CODING AGENT</em></div>
+  <div class="meta">
+    <span class="chip" id="engine-chip">엔진 …</span>
+    <span class="chip path" id="ws-chip" title="워크스페이스">…</span>
+  </div>
+  <div class="actions">
+    <button id="btn-tree" class="ghost" title="파일 새로고침">파일</button>
+    <button id="btn-reset" class="ghost" title="대화 초기화">새 대화</button>
+  </div>
+</header>
+
+<main id="layout">
+  <aside id="sidebar">
+    <div class="side-head">WORKSPACE</div>
+    <pre id="tree">불러오는 중…</pre>
+  </aside>
+
+  <section id="chat">
+    <div id="log">
+      <div class="hello">
+        <h1>FORGE</h1>
+        <p>이 컴퓨터에서만 돌아가는 개인 코딩 에이전트입니다. 파일 읽기·쓰기·패치, 셸 실행, git 까지 스스로 합니다.</p>
+        <ul>
+          <li>"로그인 폼 만들어줘" 처럼 말하면 파일을 직접 만들고 <code>npm test</code> 까지 돌립니다.</li>
+          <li>모든 작업은 워크스페이스 폴더 안으로 제한됩니다.</li>
+          <li>모델은 로컬 GGUF. 외부 API·Ollama 사용 안 함.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="composer">
+      <textarea id="input" rows="1" placeholder="무엇을 만들까요? (Enter 전송 · Shift+Enter 줄바꿈)"></textarea>
+      <button id="btn-send" class="send">전송</button>
+      <button id="btn-stop" class="send stop" hidden>중단</button>
+    </div>
+    <div id="hint">로컬 전용 · 토큰 인증 · 모든 파일 작업은 워크스페이스 안에서만</div>
+  </section>
+</main>
+
+<template id="tpl-msg">
+  <div class="msg">
+    <div class="who"></div>
+    <div class="body"></div>
+  </div>
+</template>
+
+<template id="tpl-tool">
+  <div class="tool">
+    <div class="tool-head">
+      <span class="dot"></span>
+      <b class="name"></b>
+      <span class="args"></span>
+      <span class="ms"></span>
+    </div>
+    <pre class="tool-out"></pre>
+  </div>
+</template>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
