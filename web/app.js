@@ -151,6 +151,8 @@ function handleEvent(evt, ref) {
     case 'final':
       currentText = evt.text;
       renderRich(currentAssistant, evt.text);
+      loadMemory();
+      loadTree();
       break;
     case 'error':
       currentAssistant.classList.add('err');
@@ -208,9 +210,19 @@ async function loadTree() {
   } catch { $('tree').textContent = '불러오기 실패'; }
 }
 
-$('btn-tree').addEventListener('click', loadTree);
+async function loadMemory() {
+  try {
+    const r = await (await fetch('/api/memory')).json();
+    const text = (r.memory || '').replace(/^# FORGE 메모리\s*/m, '').trim();
+    $('memory').textContent = text || '아직 배운 것이 없습니다';
+    $('mem-count').textContent = text ? `${text.split('\n').filter(Boolean).length}` : '';
+  } catch { $('memory').textContent = '불러오기 실패'; }
+}
+
+$('btn-tree').addEventListener('click', () => { loadTree(); loadMemory(); });
 
 loadState();
 loadTree();
+loadMemory();
 setInterval(loadState, 8000);
 input.focus();

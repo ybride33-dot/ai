@@ -72,3 +72,18 @@ test('셸 비활성 설정이면 run 이 거부된다', async () => {
   assert.equal(res.ok, false);
   assert.match(res.output, /꺼져/);
 });
+
+test('remember 도구가 .forge/memory.md 에 누적되고 다음 세션 프롬프트에 들어간다', async () => {
+  const dir = tmpWorkspace();
+  const cfg = defaultConfig({ workspace: dir });
+  const toolbox = createToolbox(new Workspace(dir), cfg);
+  const res = await toolbox.call('remember', { note: '이 프로젝트는 npm 대신 pnpm 을 쓴다' });
+  assert.equal(res.ok, true);
+
+  const { readMemory } = await import('../src/memory.js');
+  const memory = readMemory(dir);
+  assert.match(memory, /pnpm/);
+
+  const { systemPrompt } = await import('../src/agent.js');
+  assert.match(systemPrompt(dir, memory), /pnpm/);
+});

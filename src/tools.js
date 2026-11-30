@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { exec } from 'node:child_process';
+import { appendMemory } from './memory.js';
 
 const IGNORE_DIRS = new Set(['.git', 'node_modules', '.forge', 'models', 'dist', 'build', '.next', '__pycache__', '.venv']);
 const MAX_READ_CHARS = 24000;
@@ -64,6 +65,7 @@ export const TOOL_SPECS = [
   { name: 'search', args: '{"query":"TODO","path":".","glob":"*.js"}', desc: '텍스트 검색(정규식)' },
   { name: 'run', args: '{"cmd":"npm test","timeoutMs":120000}', desc: '셸 명령 실행' },
   { name: 'git', args: '{"args":"status --short"}', desc: 'git (status/diff/log/add/commit/checkout 등)' },
+  { name: 'remember', args: '{"note":"이 프로젝트는 pnpm 대신 npm 을 쓴다"}', desc: '오래 기억할 규칙·취향 저장(.forge/memory.md)' },
 ];
 
 export function createToolbox(workspace, cfg, log = () => {}) {
@@ -177,6 +179,12 @@ export function createToolbox(workspace, cfg, log = () => {}) {
           resolve(truncate(`$ ${cmd}\n(exit ${code}, ${ms}ms)\n${body || '(출력 없음)'}`));
         });
       });
+    },
+
+    remember({ note }) {
+      if (!appendMemory(ws.root, note)) throw new Error('note 가 비어 있습니다.');
+      log('remember', { note: String(note).slice(0, 80) });
+      return `기억했습니다: ${String(note).slice(0, 200)}`;
     },
 
     git({ args = 'status --short' }) {

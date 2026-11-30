@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Workspace, createToolbox } from './tools.js';
 import { createChatSession, runTurn } from './agent.js';
+import { readMemory } from './memory.js';
 
 const WEB_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'web');
 
@@ -116,6 +117,10 @@ export function createServer({ cfg, token, engine, log = () => {} }) {
           temperature: cfg.temperature,
           maxSteps: cfg.maxSteps,
         });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/memory') {
+        return json(res, 200, { memory: readMemory(cfg.workspace, 8000) });
       }
 
       if (req.method === 'GET' && url.pathname === '/api/tree') {
