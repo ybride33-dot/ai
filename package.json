@@ -1,23 +1,22 @@
 {
-  "name": "ironveil",
-  "version": "1.0.0",
+  "name": "forge",
+  "version": "0.1.0",
   "private": true,
-  "description": "IRONVEIL — browser FPS: 5-player lobbies, bot backfill, headshots deal double damage",
   "type": "module",
-  "main": "server/index.js",
+  "description": "FORGE — 로컬에서만 돌아가는 개인 코딩 에이전트 (Ollama/API 불필요)",
+  "bin": {
+    "forge": "./bin/forge.js"
+  },
   "scripts": {
-    "start": "node server/index.js",
-    "dev": "node --watch server/index.js",
-    "build:pages": "node tools/build-pages.mjs",
-    "serve:dist": "node tools/serve-dist.mjs"
+    "start": "node bin/forge.js",
+    "dev": "node --watch bin/forge.js",
+    "model": "node scripts/get-model.mjs",
+    "test": "node --test test/*.test.js"
+  },
+  "optionalDependencies": {
+    "node-llama-cpp": "^3.22.4"
   },
   "engines": {
-    "node": ">=18"
-  },
-  "dependencies": {
-    "express": "^5.3.0",
-    "socket.io": "^4.8.4",
-    "three": "^0.187.0"
-  },
-  "devDependencies": {}
+    "node": ">=20.10"
+  }
 }
