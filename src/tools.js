@@ -70,6 +70,8 @@ export const TOOL_SPECS = [
 
 export function createToolbox(workspace, cfg, log = () => {}) {
   const ws = workspace;
+  // 기기 문맥이 작으면 도구 출력도 짧게 (작은 ctx 에서 prefill 폭발 방지)
+  const OUT_LIMIT = Math.max(800, Number(cfg?.maxOutputChars) || MAX_OUTPUT_CHARS);
   const gitAllowed = new Set(['status', 'diff', 'log', 'show', 'add', 'commit', 'checkout', 'branch', 'stash', 'rev-parse', 'restore']);
 
   const tools = {
@@ -92,7 +94,7 @@ export function createToolbox(workspace, cfg, log = () => {}) {
       const slice = lines.slice(s - 1, e);
       const numbered = slice.map((l, i) => `${String(s + i).padStart(5)} | ${l}`).join('\n');
       log('read', { path: p, lines: `${s}-${e}` });
-      return truncate(`# ${p} (${lines.length}줄)\n${numbered}`);
+      return truncate(`# ${p} (${lines.length}줄)\n${numbered}`, OUT_LIMIT);
     },
 
     write_file({ path: p, content = '' }) {
@@ -161,7 +163,7 @@ export function createToolbox(workspace, cfg, log = () => {}) {
       };
       visit(base, 8);
       log('search', { query, hits: hits.length });
-      return hits.length ? truncate(hits.join('\n')) : '일치하는 줄이 없습니다.';
+      return hits.length ? truncate(hits.join('\n'), OUT_LIMIT) : '일치하는 줄이 없습니다.';
     },
 
     run({ cmd, cwd = '.', timeoutMs }) {
@@ -176,7 +178,7 @@ export function createToolbox(workspace, cfg, log = () => {}) {
           const code = err ? (typeof err.code === 'number' ? err.code : 1) : 0;
           log('run', { cmd, code, ms });
           const body = [stdout && `STDOUT:\n${stdout}`, stderr && `STDERR:\n${stderr}`].filter(Boolean).join('\n\n');
-          resolve(truncate(`$ ${cmd}\n(exit ${code}, ${ms}ms)\n${body || '(출력 없음)'}`));
+          resolve(truncate(`$ ${cmd}\n(exit ${code}, ${ms}ms)\n${body || '(출력 없음)'}`, OUT_LIMIT));
         });
       });
     },
