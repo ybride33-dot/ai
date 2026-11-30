@@ -20,23 +20,23 @@
 - **완전 로컬**: 네트워크 요청은 모델 다운로드 때 한 번뿐. 추론은 전부 이 PC의 CPU/GPU에서.
 - **보안 기본값**: `127.0.0.1` 바인딩 · 접속 토큰 · `HttpOnly` 쿠키 · DNS 리바인딩 차단 ·
   모든 파일 작업이 워크스페이스 폴더 안으로 강제됨(심볼릭 링크 포함) · 셸 on/off 스위치.
+- **기억**: 프로젝트 규칙·취향을 `remember` 도구로 `.forge/memory.md` 에 쌓고, 다음 세션 시스템 프롬프트에 자동 주입.
 - **의존성 최소**: 서버 프레임워크 없음(순수 `node:http`), UI는 프레임워크 없는 단일 페이지.
 
-## 설치 (3단계)
+## 설치 (2단계 · 모델은 알아서 받습니다)
 
 ```bash
-# 1) 의존성 (모델 실행 엔진 포함)
 npm install
-
-# 2) 모델 내려받기 — 기본 7B (약 4.7GB)
-npm run model               # 또는: npm run model -- --size 3b | 14b
-
-# 3) 실행
-npm start                   # 터미널에 토큰 포함 주소가 출력됩니다
+npm start
 ```
 
-출력된 주소(`http://127.0.0.1:7801/?token=…`)를 브라우저에서 열면 끝입니다.
-토큰은 `.forge/token` 에 저장되고, `FORGE_TOKEN` 환경변수로 직접 지정할 수도 있습니다.
+끝입니다. `npm start` 가 **PC 사양을 보고 모델 크기를 자동 선택**해 처음 한 번만 내려받습니다
+(RAM 12GB 미만 → 3B, 12GB+ → 7B, 30GB+ → 14B · `--size 7b` 로 강제 지정 가능).
+내려받은 뒤 터미널에 뜨는 주소(`http://127.0.0.1:7801/?token=…`)를 브라우저에서 열면 바로 대화할 수 있습니다.
+
+- 다운로드를 건너뛰려면: `node bin/forge.js --no-install` (이미 models/ 에 GGUF 가 있을 때)
+- 다른 모델을 쓰려면: `.gguf` 를 `models/` 폴더에 넣으면 자동 인식
+- 토큰은 `.forge/token` 에 저장(0600), `FORGE_TOKEN` 환경변수로 직접 지정 가능
 
 ### 모델 선택
 
@@ -74,6 +74,7 @@ npm start                   # 터미널에 토큰 포함 주소가 출력됩니�
 | `search` | `{"query":"TODO","glob":"*.js"}` | 정규식 검색 |
 | `run` | `{"cmd":"npm test","timeoutMs":120000}` | 셸 실행 (워크스페이스 cwd, 타임아웃) |
 | `git` | `{"args":"status --short"}` | status/diff/log/add/commit/checkout 등으로 제한 |
+| `remember` | `{"note":"이 프로젝트는 pnpm 대신 npm"}` | `.forge/memory.md` 에 영구 기록(다음 세션에도 적용) |
 
 ## 보안 설계
 
@@ -105,6 +106,8 @@ src/server.js       HTTP/SSE, 인증, 정적 파일
 src/agent.js        에이전트 루프 + 도구 호출 파서 + 시스템 프롬프트
 src/tools.js        파일/셸/git 도구 + 워크스페이스 감옥
 src/model.js        node-llama-cpp 엔진(+ 목업 엔진)
+src/model-install.js 첫 실행 자동 다운로드(사양 기반 크기 선택)
+src/memory.js       개인 기억(.forge/memory.md)
 src/config.js       설정·토큰·모델 탐색
 web/                UI (index.html, app.js, style.css)
 scripts/get-model.mjs  GGUF 다운로더

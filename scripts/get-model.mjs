@@ -8,29 +8,16 @@ import path from 'node:path';
 import process from 'node:process';
 import os from 'node:os';
 
-const MODELS = {
-  '3b': {
-    label: 'Qwen2.5-Coder-3B-Instruct Q4_K_M',
-    uri: 'hf:Qwen/Qwen2.5-Coder-3B-Instruct-GGUF/qwen2.5-coder-3b-instruct-q4_k_m.gguf',
-    url: 'https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct-GGUF/resolve/main/qwen2.5-coder-3b-instruct-q4_k_m.gguf',
-    size: '~2.0 GB',
-    ram: '8GB+',
-  },
-  '7b': {
-    label: 'Qwen2.5-Coder-7B-Instruct Q4_K_M',
-    uri: 'hf:Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/qwen2.5-coder-7b-instruct-q4_k_m.gguf',
-    url: 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf',
-    size: '~4.7 GB',
-    ram: '16GB+',
-  },
-  '14b': {
-    label: 'Qwen2.5-Coder-14B-Instruct Q4_K_M',
-    uri: 'hf:Qwen/Qwen2.5-Coder-14B-Instruct-GGUF/qwen2.5-coder-14b-instruct-q4_k_m.gguf',
-    url: 'https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct-GGUF/resolve/main/qwen2.5-coder-14b-instruct-q4_k_m.gguf',
-    size: '~9.0 GB',
-    ram: '32GB+',
-  },
-};
+import { MODEL_CATALOG } from '../src/model-install.js';
+
+const MODELS = Object.fromEntries(Object.entries(MODEL_CATALOG).map(([k, v]) => [k, {
+  label: v.id,
+  uri: v.uri,
+  url: v.url,
+  size: `~${(v.bytes / 1024 ** 3).toFixed(1)} GB`,
+  ram: k === '3b' ? '8GB+' : k === '7b' ? '16GB+' : '32GB+',
+}]));
+
 
 const argv = process.argv.slice(2);
 const getArg = (flag) => {
