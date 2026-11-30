@@ -11,6 +11,8 @@
     "start": "node bin/forge.js",
     "dev": "node --watch bin/forge.js",
     "model": "node scripts/get-model.mjs",
+    "model:list": "node scripts/get-model.mjs --list",
+    "termux": "node scripts/setup-termux.mjs",
     "test": "node --test test/*.test.js"
   },
   "optionalDependencies": {

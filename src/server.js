@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Workspace, createToolbox } from './tools.js';
 import { createChatSession, runTurn } from './agent.js';
 import { readMemory } from './memory.js';
+import { profileDevice, describeDevice } from './device.js';
 
 const WEB_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'web');
 
@@ -53,6 +54,7 @@ function readBody(req, limit = 2 * 1024 * 1024) {
 
 export function createServer({ cfg, token, engine, log = () => {} }) {
   const workspace = new Workspace(cfg.workspace);
+  const device = cfg.device || profileDevice();
   const toolbox = createToolbox(workspace, cfg, (kind, info) => log(`[tool] ${kind} ${JSON.stringify(info)}`));
   const chats = new Map();
   const busy = new Map();
@@ -116,7 +118,26 @@ export function createServer({ cfg, token, engine, log = () => {} }) {
           shellEnabled: cfg.shellEnabled,
           temperature: cfg.temperature,
           maxSteps: cfg.maxSteps,
+          contextSize: cfg.contextSize,
+          threads: cfg.threads,
+          kvCacheType: cfg.kvCacheType,
+          device: {
+            label: device.label,
+            summary: describeDevice(device),
+            termux: device.termux,
+            tier: device.tier,
+            ramGB: device.ramGB,
+            cores: device.cores,
+            modelSize: device.modelSize,
+            contextSize: device.contextSize,
+            threads: device.threads,
+            maxResultChars: device.maxResultChars,
+          },
         });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/api/device') {
+        return json(res, 200, device);
       }
 
       if (req.method === 'GET' && url.pathname === '/api/memory') {
@@ -152,7 +173,7 @@ export function createServer({ cfg, token, engine, log = () => {} }) {
 
         let chat = chats.get(chatId);
         if (!chat) {
-          chat = createChatSession({ engine, chatId, workspace: workspace.root });
+          chat = createChatSession({ engine, chatId, workspace: workspace.root, device });
           chats.set(chatId, chat);
         }
         const controller = new AbortController();
@@ -168,13 +189,19 @@ export function createServer({ cfg, token, engine, log = () => {} }) {
           if (res.writableEnded) return;
           res.write(`data: ${JSON.stringify(evt)}\n\n`);
         };
-        emit({ type: 'start', at: Date.now(), engine: engine.kind });
+        emit({ type: 'start', at: Date.now(), engine: engine.kind, device: device.summary });
+
+        // 폰에서 prefill 이 길어도 연결이 끊긴 것처럼 보이지 않게 주기적으로 핑
+        const heartbeat = setInterval(() => {
+          if (!res.writableEnded) res.write(': ping\n\n');
+        }, 15000);
 
         try {
           await runTurn({ chat, toolbox, cfg, input: text, emit, signal: controller.signal });
         } catch (err) {
           emit({ type: 'error', message: String(err?.message || err) });
         } finally {
+          clearInterval(heartbeat);
           busy.delete(chatId);
           emit({ type: 'done' });
           res.end();
